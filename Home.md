@@ -32,8 +32,21 @@ The first step in this process is to retrieve a list of the libraries loaded by 
 #### `mach_vm_write`
     kern_return_t remoteProcessWrite(vm_map_t task, uint64_t remoteAddress, uint8_t* pBuffer, size_t amountToWrite)
     {
-        return mach_vm_write(task, static_cast<mach_vm_address_t>(remoteAddress), reinterpret_cast<vm_offset_t>(pBuffer), static_cast<mach_msg_type_number_t>(amountToWrite));
+        return mach_vm_write(task, 
+                             static_cast<mach_vm_address_t>(remoteAddress), 
+                             reinterpret_cast<vm_offset_t>(pBuffer), 
+                             static_cast<mach_msg_type_number_t>(amountToWrite));
     }
+
+`mach_vm_write` provides us the capability to write to the memory space of a remote process. This will be useful in writing our shellcode and our shellcode arguments over to the remote process. We wrap this method in a `remoteProcessWrite` to provide better readability
+
+#### `mach_vm_allocate`
+    kern_return_t remoteProcessAllocate(vm_map_t task, uint64_t& addressOfAllocatedMemory, size_t size)
+    {
+        return mach_vm_allocate(task, &addressOfAllocatedMemory, size, VM_FLAGS_ANYWHERE);
+    }
+
+`mach_vm_allocate` provides us the capability to allocate memory in the memory space of a remote process. This will be useful in allocating space for our shellcode arguments and any other additional payloads we want to inject into the remote process. We wrap this method in a `remoteProcessAllocate` to provide better readability.
 
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
