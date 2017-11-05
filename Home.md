@@ -131,7 +131,9 @@ There are already [plenty](https://lowlevelbits.org/parsing-mach-o-files/) [of](
       uint32_t  nsects;
       uint32_t  flags;
     };
+
     ...
+
     struct symtab_command {
         uint32_t cmd;
         uint32_t cmdsize;
