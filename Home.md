@@ -275,10 +275,81 @@ Now that we have a list (actually a map) of addresses and symbols we can begin u
         ret += remoteProcessWrite(task, remoteAllocatedShellcodeArgs, reinterpret_cast<uint8_t*>(&args), sizeof(ShellcodeArgs));
 
         ...
-
-After getting a list of all the remote libraries and their symbols we use a `ShellcodeArgs` structure to fill with pointers. These pointers are pointers to the symbols `_exit` and `_printf` that live inside the remote process. We then use a `remoteProcessAllocate` to allocate space for our `ShellcodeArgs` structure and then use a `remoteProcessWrite` to write over the contents of our `ShellcodeArgs`.
+    }
 
 ## Injecting Shellcode That use Remote Process Symbols
+After getting a list of all the remote libraries and their symbols we use a `ShellcodeArgs` structure to fill with pointers. These pointers are pointers to the symbols `_exit` and `_printf` that live inside the remote process. We then use a `remoteProcessAllocate` to allocate space for our `ShellcodeArgs` structure and then use a `remoteProcessWrite` to write over the contents of our `ShellcodeArgs` into the remote process's address space.
+
+
+    int32_t main(int32_t argc, char* argv[])
+    {
+
+        std::unique_ptr<uint8_t[]> pPatchedShellCode = std::make_unique<uint8_t[]>(SIZE_OF_SHELLCODE_MAYBE);
+
+        ...
+
+        // Inject ShellcodeArgs into remote process
+
+        ...
+
+        // Handle jump tables for release mode
+        uint8_t* pLocalShellcode = (*(uint8_t*)Shellcode == JUMP_INSTR_X86) ? (uint8_t*)((size_t)Shellcode + SIZE_OF_JUMP_INSTR + (*(FunctionRouter*)Shellcode).addr) : (uint8_t*)Shellcode;
+        
+        // Patch the shell code with the address of the remote args
+        memcpy(pPatchedShellCode.get(), pLocalShellcode, SIZE_OF_SHELLCODE_MAYBE);
+
+        const uint32_t I_THINK_THE_SIG_IS_HERE_RANGE = 64;
+        for (uint32_t i = 0; i < I_THINK_THE_SIG_IS_HERE_RANGE; ++i)
+        {
+            if (memcmp(&pPatchedShellCode[i], &g_ShellcodeSignature, sizeof(g_ShellcodeSignature)) == 0)
+            {
+                // Replace the signature with the correct address pointing to the remote shell code args
+                ...
+            }
+        }
+ 
+        ...
+
+    }
+
+After injecting our `ShellcodeArgs` structure into the remote process, we must use its address in our shellcode. We do this by looking for a hardcoded signature value in our local shellcode. In order to understand why we do this we must look at the shellcode itself that lives in Shellcode.cpp
+
+    void Shellcode(void)
+    {     
+         ShellcodeArgs* pArgs = (ShellcodeArgs*)(SHELLCODEARGS_SIGNATURE);
+    
+         pArgs->pPrintf(pArgs->modS, pArgs->helloWorldString);
+    
+         pArgs->pExitProcess(-1);
+    }
+
+The shellcode dereferences `pArgs` which is a pointer to our `ShellcodeArgs` structure. We cast a `SHELLCODEARGS_SIGNATURE` to a `ShellcodeArgs*` and then use the pointers inside that structure to make calls to `printf` and `exit`. This is the code that will execute in the remote process.
+
+So in order for the shellcode to execute directly we must replace `SHELLCODEARGS_SIGNATURE` with the correct address of the `ShellcodeArgs` structure that we injected into the remote process.
+
+Finally we find an arbitrary symbol to overwrite in the remote process will the contents of our shellcode.
+
+        ...
+
+        // Now mark _MyFunction as RWX and copy over the shell code
+        ret += remoteProcessMemoryProtect(task, remoteMyFunction, SIZE_OF_SHELLCODE_MAYBE, false, VM_PROT_ALL);
+        
+        // Blow away _MyFunction with our shell code
+        ret += remoteProcessWrite(task, remoteMyFunction, pPatchedShellCode.get(), SIZE_OF_SHELLCODE_MAYBE);
+
+        ...
+
+We need to use a symbol in order to jump execution to our shellcode. It doesn't really matter how the shellcode gets executed as long as it does. In this example we do this by overwriting a symbol that we know will get called at a later time.
+
+Finally, we can resume the process and let it continue to execute until it hits the shellcode we've injected
+
+    ...
+    
+    // You only yolo once...
+    task_resume(task);
+
+    ...
+
 ## Demos
 ### Demo 2
 #### What It Does
