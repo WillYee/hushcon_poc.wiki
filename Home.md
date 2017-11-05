@@ -249,6 +249,35 @@ Picking up from where we left off in parsing the MachO header, we now have the l
 First we must calculate the segment slides. Dyld will slide the segments loaded by some value determined by libdyld. This is different from the process slide which is determined by the kernel. Therefore we have a process slide and a segment slide named `processSlide` and `slide` respectively. We use the segment slide to determine the actual remote address of the string table and the symbol table. Once we have both we read out both the remote string table and the remote symbol table of the remote library into our own process. Then we will iterate over the symbol table and retrieve the name of the symbol and it's real address which is ASLR'd by `processSlide`. Finally we have both the symbol name and actual address in the remote process. We save both off for later use.
 
 ## Using Remote Process Symbols in Shellcode
+Now that we have a list (actually a map) of addresses and symbols we can begin using them in our shellcode that we wish to inject into the remote process. 
+
+    int32_t main(int32_t argc, char* argv[])
+    {
+        // Set up
+        ...
+
+        find_all_binaries(pid, machHeaderAddresses, task);
+
+        ...
+
+        parseAllSymbols(machHeaderAddresses, task);
+
+        uintptr_t remoteExitAddr   = symbolsToAddressMap["_exit"];
+        uintptr_t remotePrintfAddr = symbolsToAddressMap["_printf"];
+        uintptr_t remoteMyFunction = symbolsToAddressMap["_MyFunction"];
+
+        ShellcodeArgs args;
+        args.pExitProcess = reinterpret_cast<ExitProcess_t>(remoteExitAddr);
+        args.pPrintf      = reinterpret_cast<Printf_t>(remotePrintfAddr);
+        
+        uint64_t remoteAllocatedShellcodeArgs = 0;
+        ret +=  remoteProcessAllocate(task, remoteAllocatedShellcodeArgs, sizeof(ShellcodeArgs));
+        ret += remoteProcessWrite(task, remoteAllocatedShellcodeArgs, reinterpret_cast<uint8_t*>(&args), sizeof(ShellcodeArgs));
+
+        ...
+
+After getting a list of all the remote libraries and their symbols we use a `ShellcodeArgs` structure to fill with pointers. These pointers are pointers to the symbols `_exit` and `_printf` that live inside the remote process. We then use a `remoteProcessAllocate` to allocate space for our `ShellcodeArgs` structure and then use a `remoteProcessWrite` to write over the contents of our `ShellcodeArgs`.
+
 ## Injecting Shellcode That use Remote Process Symbols
 ## Demos
 ### Demo 2
