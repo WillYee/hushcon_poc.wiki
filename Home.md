@@ -1,1 +1,2 @@
-# This page will explain in deeper technical detail what the POC is doing exactly
+# Simple Shellcode Development/Injection on macOS
+## Using Remote Process Symbols
