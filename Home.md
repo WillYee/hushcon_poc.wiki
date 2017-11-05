@@ -201,7 +201,7 @@ As shown in the code snippet above, we iterate over the load commands until we f
 
 ## Finding the Remote Symbols from Remote Process Libraries
 
-Picking up from where we left off in parsing the MachO header, we now have the load commands of the LINKEDIT segment, the TEXT segment and the Symtab load command. Using these three load comamands, we can find the symbols for any arbitrary library that's been loaded by a remote process
+Picking up from where we left off in parsing the MachO header, we now have the load commands of the LINKEDIT segment, the TEXT segment and the Symtab load command. Using these three load comamands, we can find the symbols for any arbitrary library that's been loaded by a remote process...
 
     void parseSymbolFromMachHeader(std::unique_ptr<uint8_t[]>& pMachHeaderBuffer, uintptr_t remoteMachHeaderAddress, 
     vm_map_t targetTask)
@@ -239,8 +239,9 @@ Picking up from where we left off in parsing the MachO header, we now have the l
                 }
             }
         }
+    }
         
-
+First we must calculate the segment slides. Dyld will slide the segments loaded by some value determined by libdyld. This is different from the process slide which is determined by the kernel. Therefore we have a process slide and a segment slide named `processSlide` and `slide` respectively. We use the segment slide to determine the actual remote address of the string table and the symbol table. Once we have both we read out both the remote string table and the remote symbol table of the remote library into our own process. Then we will iterate over the symbol table and retrieve the name of the symbol and it's real address which is ASLR'd by `processSlide`. Finally we have both the symbol name and actual address in the remote process. We save both off for later use.
 
 ## Using Remote Process Symbols in Shellcode
 ## Injecting Shellcode That use Remote Process Symbols
