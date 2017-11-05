@@ -76,13 +76,30 @@ Our `getImageInfos` method will make a call to `task_info` which asks for the ad
     
         remoteProcessRead(targetTask, allImageInfos, reinterpret_cast<uint8_t*>(&allImages), size);
     
+        // Do proper allocations and checks
         ...
 
-        remoteProcessRead(targetTask, reinterpret_cast<mach_vm_address_t>(allImages.infoArray), reinterpret_cast<uint8_t*>
-    (pDyldImageInfoArray.get()), amountToRead);
+        remoteProcessRead(targetTask, 
+                          reinterpret_cast<mach_vm_address_t>(allImages.infoArray), 
+                          reinterpret_cast<uint8_t*>(pDyldImageInfoArray.get()), 
+                          amountToRead);
     
         ...
     }
+
+This means that when we get the address the `struct dyld_all_image_infos` contained in the remote process, we need to do two remote process reads. One for retrieving the meta-data structure, and another one to actually read out the array of `struct dyld_image_info`. This array of `struct dyld_image_info` will contain the address of the libraries loaded by the remote process.
+
+    for (int j = 0; j < allImages.infoArrayCount; ++j)
+    {
+        const struct dyld_image_info pImageInfo = (const struct dyld_image_info)pDyldImageInfoArray[j];
+
+        ...
+
+        uintptr_t machHeaderAddress = reinterpret_cast<uintptr_t>(pImageInfo.imageLoadAddress);
+
+        //Do some processing with the MachO header or the imageLoadAddress
+        ...
+     }
 
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
