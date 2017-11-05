@@ -218,8 +218,7 @@ Picking up from where we left off in parsing the MachO header, we now have the l
             std::unique_ptr<uint8_t[]> pStringTable = std::make_unique<uint8_t[]>(pSymtabCommand->strsize);
             std::unique_ptr<struct nlist_64[]> pSymbolTable = std::make_unique<struct nlist_64[]>(pSymtabCommand->nsyms);
         
-            // We need to dip back into the remote process to read the string area of the symbol table, and the symbols 
-    themselves
+            // We need to dip back into the remote process to read the string area of the symbol table, and the symbols themselves
             kern_return_t kret = remoteProcessRead(targetTask, stringTableRemoteAddress, pStringTable.get(), pSymtabCommand->strsize);
             kret += remoteProcessRead(targetTask, symbolTableRemoteAddress, reinterpret_cast<uint8_t*>(pSymbolTable.get()), sizeof(struct nlist_64) * pSymtabCommand->nsyms);
         
