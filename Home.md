@@ -141,7 +141,7 @@ There are already [plenty](https://lowlevelbits.org/parsing-mach-o-files/) [of](
         uint32_t strsize;
     }; 
 
-In the MachO header we care about three particular fields. The `ncmds` field, the `segname` from `struct segment_command` and the `struct symtab_command`. 
+In the MachO header we care about three particular fields. The `ncmds` field, the `segname` from `struct segment_command` and the `struct symtab_command`. In the case of the `segname`, we only care about the `__TEXT` and `__LINKEDIT` segments
 
     void parseSymbolFromMachHeader(std::unique_ptr<uint8_t[]>& pMachHeaderBuffer, uintptr_t remoteMachHeaderAddress, 
     vm_map_t targetTask)
@@ -197,6 +197,7 @@ In the MachO header we care about three particular fields. The `ncmds` field, th
             ...
     }
 
+As shown in the code snippet above, we iterate over the load commands until we fill out the three load commands we care about, the `pLinkeditLoadCommand`, the `pTextLoadCommand`, and the `pSymtabCommand`.
 
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
