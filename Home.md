@@ -65,6 +65,8 @@ Now that we have the basics of the Mach APIs we want to use, let's put them to u
         return task_dyld_info.all_image_info_addr;
     }
 
+Our `getImageInfos` method will make a call to `task_info` which asks for the address to the `struct dyld_all_image_infos` structure. This structure contains an array of `struct dyld_image_info` that we will need to process.
+
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
