@@ -251,6 +251,9 @@ First we must calculate the segment slides. Dyld will slide the segments loaded 
 ## Using Remote Process Symbols in Shellcode
 ## Injecting Shellcode That use Remote Process Symbols
 ## Demos
-### Demo 2 - Loading new dynamic library off of disk
-### Demo 3 - Injecting packed dynamic library into remote process for unpacking and linking
+### Demo 2
+#### What It Does
+### Demo 3
+#### What It Does
 ## References
+## Bonus Round
