@@ -257,3 +257,4 @@ First we must calculate the segment slides. Dyld will slide the segments loaded 
 #### What It Does
 ## References
 ## Bonus Round
+### Wait, did I see two ASLR slides??
