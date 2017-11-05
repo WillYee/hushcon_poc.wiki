@@ -147,6 +147,7 @@ In the MachO header we care about three particular fields. The `ncmds` field, th
     vm_map_t targetTask)
     {
         ...
+
         uint32_t nLoadCommands = pMachHeader->ncmds;
 
         struct segment_command_64* pLinkeditLoadCommand = nullptr;
@@ -154,6 +155,7 @@ In the MachO header we care about three particular fields. The `ncmds` field, th
         struct symtab_command*     pSymtabCommand       = nullptr;
 
         ...
+
         for (uint32_t i = 0; i < nLoadCommands; ++i)
         {
             struct load_command* pLoadCommand = reinterpret_cast<struct load_command*>(tempAddress);
