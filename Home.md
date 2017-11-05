@@ -67,6 +67,23 @@ Now that we have the basics of the Mach APIs we want to use, let's put them to u
 
 Our `getImageInfos` method will make a call to `task_info` which asks for the address to the `struct dyld_all_image_infos` structure. This structure contains an array of `struct dyld_image_info` that we will need to process.
 
+    kern_return_t find_all_binaries(pid_t pid, std::vector<std::pair<std::string, const uintptr_t>>& machHeaderAddresses, 
+    vm_map_t targetTask)
+    {
+        size_t size = 0;
+        mach_vm_address_t allImageInfos = getImageInfos(targetTask, size);
+        struct dyld_all_image_infos allImages = { 0 };
+    
+        remoteProcessRead(targetTask, allImageInfos, reinterpret_cast<uint8_t*>(&allImages), size);
+    
+        ...
+
+        remoteProcessRead(targetTask, reinterpret_cast<mach_vm_address_t>(allImages.infoArray), reinterpret_cast<uint8_t*>
+    (pDyldImageInfoArray.get()), amountToRead);
+    
+        ...
+    }
+
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
