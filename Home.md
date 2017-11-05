@@ -206,8 +206,10 @@ Picking up from where we left off in parsing the MachO header, we now have the l
     void parseSymbolFromMachHeader(std::unique_ptr<uint8_t[]>& pMachHeaderBuffer, uintptr_t remoteMachHeaderAddress, 
     vm_map_t targetTask)
     {
+
         // Everything from the previous section
         ...
+
         if (pLinkeditLoadCommand != nullptr && pTextLoadCommand != nullptr && pSymtabCommand != nullptr)
         {
             uint64_t slide = pLinkeditLoadCommand->vmaddr - pTextLoadCommand->vmaddr - pLinkeditLoadCommand->fileoff;
