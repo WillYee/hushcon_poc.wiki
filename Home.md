@@ -16,8 +16,7 @@ In order to reach "feature parity" with windows we must go through the following
 The first step in this process is to retrieve a list of the libraries loaded by the remote process. This is actually a fairly simple step. But first we need to lay the foundations of what system calls we're going to make and why we're using them.
 
 ### Mach API
-
-#### mach_vm_read_overwrite
+#### `mach_vm_read_overwrite`
     kern_return_t remoteProcessRead(vm_map_t task, uint64_t address, uint8_t* pBuffer, size_t amountToRead)
     {
         mach_vm_size_t dataCnt = 0;
@@ -28,7 +27,10 @@ The first step in this process is to retrieve a list of the libraries loaded by 
                                       &dataCnt);
     }
 
-mach_vm_read_overwrite provides us the capability to read the memory space of a remote process. This will be useful in not just obtaining a list of all the loaded libraries but also for parsing the Mach headers of the libraries loaded by a remote process.
+`mach_vm_read_overwrite` provides us the capability to read the memory space of a remote process. This will be useful in not just obtaining a list of all the loaded libraries but also for parsing the Mach headers of the libraries loaded by a remote process. We wrap this method in a `remoteProcessRead`
+
+#### `mach_vm_write`
+
 
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
