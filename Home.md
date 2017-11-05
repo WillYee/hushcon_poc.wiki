@@ -109,38 +109,38 @@ We will need to iterate over the array grabbing the `imageLoadAddress` field out
 ## Parsing the Remote Library Headers
 There are already [plenty](https://lowlevelbits.org/parsing-mach-o-files/) [of](https://gist.github.com/landonf/1046134) [resources](https://github.com/DeVaukz/MachO-Kit) for learning how to read/parse the MachO header, so we won't reinvent the wheel here and go over what's already been documented to death. Rather we will focus on what we want from the MachO header in order to achieve our solution. 
 
-`struct mach_header {
-  uint32_t      magic;
-  cpu_type_t    cputype;
-  cpu_subtype_t cpusubtype;
-  uint32_t      filetype;
-  uint32_t      ncmds;
-  uint32_t      sizeofcmds;
-  uint32_t      flags;
-};
-struct segment_command {
-  uint32_t  cmd;
-  uint32_t  cmdsize;
-  char      segname[16];
-  uint32_t  vmaddr;
-  uint32_t  vmsize;
-  uint32_t  fileoff;
-  uint32_t  filesize;
-  vm_prot_t maxprot;
-  vm_prot_t initprot;
-  uint32_t  nsects;
-  uint32_t  flags;
-};
-...
-struct symtab_command {
-    uint32_t cmd;
-    uint32_t cmdsize;
-    uint32_t symoff;
-    uint32_t nsyms;
-    uint32_t stroff;
-    uint32_t strsize;
-};
-`
+    struct mach_header {
+      uint32_t      magic;
+      cpu_type_t    cputype;
+      cpu_subtype_t cpusubtype;
+      uint32_t      filetype;
+      uint32_t      ncmds;
+      uint32_t      sizeofcmds;
+      uint32_t      flags;
+    };
+    struct segment_command {
+      uint32_t  cmd;
+      uint32_t  cmdsize;
+      char      segname[16];
+      uint32_t  vmaddr;
+      uint32_t  vmsize;
+      uint32_t  fileoff;
+      uint32_t  filesize;
+      vm_prot_t maxprot;
+      vm_prot_t initprot;
+      uint32_t  nsects;
+      uint32_t  flags;
+    };
+    ...
+    struct symtab_command {
+        uint32_t cmd;
+        uint32_t cmdsize;
+        uint32_t symoff;
+        uint32_t nsyms;
+        uint32_t stroff;
+        uint32_t strsize;
+    }; 
+
 
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
