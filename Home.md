@@ -74,6 +74,9 @@ Our `getImageInfos` method will make a call to `task_info` which asks for the ad
         mach_vm_address_t allImageInfos = getImageInfos(targetTask, size);
         struct dyld_all_image_infos allImages = { 0 };
     
+        // Missing from the actual demo code, but should happen
+       assert(sizeof(allImages) == size);
+
         remoteProcessRead(targetTask, allImageInfos, reinterpret_cast<uint8_t*>(&allImages), size);
     
         // Do proper allocations and checks
@@ -104,6 +107,9 @@ This means that when we get the address the `struct dyld_all_image_infos` contai
 We will need to iterate over the array grabbing the `imageLoadAddress` field out of the `struct dyld_image_info` array element. Since `imageLoadAddress` is also the address of the MachO header, we will save this off along with the name of the loaded library for later use. Which brings us to our next section...
 
 ## Parsing the Remote Library Headers
+There are already [plenty](https://lowlevelbits.org/parsing-mach-o-files/) [of](https://gist.github.com/landonf/1046134) [resources](https://github.com/DeVaukz/MachO-Kit) for learning how to read/parse the MachO header, so we won't reinvent the wheel here and go over what's already been documented to death. Rather we will focus on what we want from the MachO header in order to achieve our solution. 
+
+
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
 ## Injecting Shellcode That use Remote Process Symbols
