@@ -99,7 +99,9 @@ This means that when we get the address the `struct dyld_all_image_infos` contai
 
         //Do some processing with the MachO header or the imageLoadAddress
         ...
-     }
+    }
+
+We will need to iterate over the array grabbing the `imageLoadAddress` field out of the `struct dyld_image_info` array element. Since `imageLoadAddress` is also the address of the MachO header, we will save this off along with the name of the loaded library for later use. Which brings us to our next section...
 
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
