@@ -141,6 +141,62 @@ There are already [plenty](https://lowlevelbits.org/parsing-mach-o-files/) [of](
         uint32_t strsize;
     }; 
 
+In the MachO header we care about three particular fields. The `ncmds` field, the `segname` from `struct segment_command` and the `struct symtab_command`. 
+
+    void parseSymbolFromMachHeader(std::unique_ptr<uint8_t[]>& pMachHeaderBuffer, uintptr_t remoteMachHeaderAddress, 
+    vm_map_t targetTask)
+    {
+        ...
+        uint32_t nLoadCommands = pMachHeader->ncmds;
+
+        struct segment_command_64* pLinkeditLoadCommand = nullptr;
+        struct segment_command_64* pTextLoadCommand     = nullptr;
+        struct symtab_command*     pSymtabCommand       = nullptr;
+
+        ...
+        for (uint32_t i = 0; i < nLoadCommands; ++i)
+        {
+            struct load_command* pLoadCommand = reinterpret_cast<struct load_command*>(tempAddress);
+        
+            switch (pLoadCommand->cmd)
+            {
+                
+                case LC_SEGMENT_64:
+                {
+                    struct segment_command_64* pCommand = reinterpret_cast<struct segment_command_64*>(tempAddress);
+                    std::string segname(pCommand->segname);
+                
+                    if (segname == "__TEXT")
+                    {
+                        pTextLoadCommand = pCommand;
+                        if (processSlide == 0)
+                        {
+                            processSlide = remoteMachHeaderAddress - pCommand->vmaddr;
+                        }
+                    }
+                
+                    if (segname == "__LINKEDIT")
+                    {
+                        pLinkeditLoadCommand = pCommand;
+                    }
+                
+                    break;
+                }
+                case LC_SYMTAB:
+                {
+                    // We'll save this for later...
+                    struct symtab_command* pCommand = reinterpret_cast<struct symtab_command*>(tempAddress);
+                    pSymtabCommand = pCommand;
+                    break;
+                }
+                
+                default:
+                    break;
+            }
+
+            ...
+    }
+
 
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
