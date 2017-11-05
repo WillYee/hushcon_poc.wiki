@@ -27,7 +27,7 @@ The first step in this process is to retrieve a list of the libraries loaded by 
                                       &dataCnt);
     }
 
-`mach_vm_read_overwrite` provides us the capability to read the memory space of a remote process. This will be useful in not just obtaining a list of all the loaded libraries but also for parsing the Mach headers of the libraries loaded by a remote process. We wrap this method in a `remoteProcessRead` to provide better readability
+`mach_vm_read_overwrite` provides us the capability to read the memory space of a remote process. This will be useful in not just obtaining a list of all the loaded libraries but also for parsing the Mach headers of the libraries loaded by a remote process. We wrap this method in a `remoteProcessRead` to provide better readability.
 
 #### `mach_vm_write`
     kern_return_t remoteProcessWrite(vm_map_t task, uint64_t remoteAddress, uint8_t* pBuffer, size_t amountToWrite)
@@ -38,7 +38,7 @@ The first step in this process is to retrieve a list of the libraries loaded by 
                              static_cast<mach_msg_type_number_t>(amountToWrite));
     }
 
-`mach_vm_write` provides us the capability to write to the memory space of a remote process. This will be useful in writing our shellcode and our shellcode arguments over to the remote process. We wrap this method in a `remoteProcessWrite` to provide better readability
+`mach_vm_write` provides us the capability to write to the memory space of a remote process. This will be useful in writing our shellcode and our shellcode arguments over to the remote process. We wrap this method in a `remoteProcessWrite` to provide better readability.
 
 #### `mach_vm_allocate`
     kern_return_t remoteProcessAllocate(vm_map_t task, uint64_t& addressOfAllocatedMemory, size_t size)
