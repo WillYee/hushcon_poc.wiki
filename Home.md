@@ -197,9 +197,52 @@ In the MachO header we care about three particular fields. The `ncmds` field, th
             ...
     }
 
-As shown in the code snippet above, we iterate over the load commands until we fill out the three load commands we care about, the `pLinkeditLoadCommand`, the `pTextLoadCommand`, and the `pSymtabCommand`.
+As shown in the code snippet above, we iterate over the load commands until we fill out the three load commands we care about, the `pLinkeditLoadCommand`, the `pTextLoadCommand`, and the `pSymtabCommand`. Once we have those three load commands filled out, we're ready to find the remote process symbols.
 
 ## Finding the Remote Symbols from Remote Process Libraries
+
+Picking up from where we left off in parsing the MachO header, we now have the load commands of the LINKEDIT segment, the TEXT segment and the Symtab load command. Using these three load comamands, we can find the symbols for any arbitrary library that's been loaded by a remote process
+
+    void parseSymbolFromMachHeader(std::unique_ptr<uint8_t[]>& pMachHeaderBuffer, uintptr_t remoteMachHeaderAddress, 
+    vm_map_t targetTask)
+    {
+        // Everything from the previous section
+        ...
+        if (pLinkeditLoadCommand != nullptr && pTextLoadCommand != nullptr && pSymtabCommand != nullptr)
+        {
+            uint64_t slide = pLinkeditLoadCommand->vmaddr - pTextLoadCommand->vmaddr - pLinkeditLoadCommand->fileoff;
+        
+            uint64_t stringTableRemoteAddress = reinterpret_cast<uint64_t>(remoteMachHeaderAddress + slide + pSymtabCommand->stroff);
+            uint64_t symbolTableRemoteAddress = reinterpret_cast<uint64_t>(remoteMachHeaderAddress + slide + pSymtabCommand->symoff);
+        
+            std::unique_ptr<uint8_t[]> pStringTable = std::make_unique<uint8_t[]>(pSymtabCommand->strsize);
+            std::unique_ptr<struct nlist_64[]> pSymbolTable = std::make_unique<struct nlist_64[]>(pSymtabCommand->nsyms);
+        
+            // We need to dip back into the remote process to read the string area of the symbol table, and the symbols 
+    themselves
+            kern_return_t kret = remoteProcessRead(targetTask, stringTableRemoteAddress, pStringTable.get(), pSymtabCommand->strsize);
+            kret += remoteProcessRead(targetTask, symbolTableRemoteAddress, reinterpret_cast<uint8_t*>(pSymbolTable.get()), sizeof(struct nlist_64) * pSymtabCommand->nsyms);
+        
+            if (kret == KERN_SUCCESS)
+            {
+                for (uint32_t i = 0; i < pSymtabCommand->nsyms; ++i)
+                {
+                    struct nlist_64* pSymbol = &pSymbolTable[i];
+                
+                    if (pSymbol->n_value != 0)
+                    {
+                        uint64_t symbolAddress = reinterpret_cast<uint64_t>(pSymbol->n_value + processSlide);
+                        char* pSymbolName = reinterpret_cast<char*>(&pStringTable[pSymbol->n_un.n_strx]);
+                    
+                        std::string symbolName(pSymbolName);
+                        symbolsToAddressMap.insert({ symbolName, (uintptr_t)symbolAddress });
+                    }
+                }
+            }
+        }
+        
+
+
 ## Using Remote Process Symbols in Shellcode
 ## Injecting Shellcode That use Remote Process Symbols
 ## References
