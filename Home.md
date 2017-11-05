@@ -48,6 +48,23 @@ The first step in this process is to retrieve a list of the libraries loaded by 
 
 `mach_vm_allocate` provides us the capability to allocate memory in the memory space of a remote process. This will be useful in allocating space for our shellcode arguments and any other additional payloads we want to inject into the remote process. We wrap this method in a `remoteProcessAllocate` to provide better readability.
 
+#### Putting it together
+Now that we have the basics of the Mach APIs we want to use, let's put them to use. The first bit that we need to do is query the remote process for the address of a metadata structure. This metadata structure will contain information on all the libraries loaded by the remote process. 
+
+    mach_vm_address_t getImageInfos(vm_map_t targetTask, size_t& size)
+    {
+        task_dyld_info_data_t task_dyld_info;
+        mach_msg_type_number_t count = TASK_DYLD_INFO_COUNT;
+    
+        if (task_info(targetTask, TASK_DYLD_INFO, (task_info_t)&task_dyld_info, &count))
+        {
+            exit(0);
+        }
+    
+        size = task_dyld_info.all_image_info_size;
+        return task_dyld_info.all_image_info_addr;
+    }
+
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
