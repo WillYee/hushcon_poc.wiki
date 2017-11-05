@@ -12,6 +12,18 @@ In order to reach "feature parity" with windows we must go through the following
 6) Inject shellcode that use the remote symbols from the remote process
 7) Profit.
 ## Finding All Loaded Libraries in a Remote Process
+The first step in this process is to retrieve a list of the libraries loaded by the remote process. This is actually a fairly simple step. But first we need to lay the foundations of what system calls we're going to make and why we're using them
+    kern_return_t remoteProcessRead(vm_map_t task, uint64_t address, uint8_t* pBuffer, size_t amountToRead)
+    {
+        mach_vm_size_t dataCnt = 0;
+        return mach_vm_read_overwrite(task,
+                                      static_cast<mach_vm_address_t>(address),
+                                      static_cast<mach_vm_size_t>(amountToRead),
+                                      reinterpret_cast<mach_vm_address_t>(pBuffer),
+                                      &dataCnt);
+    }
+
+
 ## Parsing the Remote Library Headers
 ## Finding the Remote Symbols from Remote Process Libraries
 ## Using Remote Process Symbols in Shellcode
