@@ -164,7 +164,6 @@ In the MachO header we care about three particular fields. The `ncmds` field, th
         
             switch (pLoadCommand->cmd)
             {
-                
                 case LC_SEGMENT_64:
                 {
                     struct segment_command_64* pCommand = reinterpret_cast<struct segment_command_64*>(tempAddress);
