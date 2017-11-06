@@ -353,6 +353,29 @@ Finally, we can resume the process and let it continue to execute until it hits 
 ## Demos
 ### Demo 2
 #### What It Does
+Demo 2 will use the symbols provided by libdyld.dylib that's in a remote process and use `_dlopen` in order to load and link a library that was not originally loaded by the remote process.
+
+### How It's Done
+Accomplishing this is not difficult now that we have the symbols of libraries loaded by the remote process. Since libdyld.dylib is loaded by every process, we can use its symbols. 
+
+        ...
+
+        find_all_binaries(pid, machHeaderAddresses, task);
+        parseAllSymbols(machHeaderAddresses, task);
+                
+        uintptr_t remoteDlOpenAddr  = symbolsToAddressMap["_dlopen"];       
+
+        ...
+
+        ShellcodeArgs args;
+        args.pDlopen            = reinterpret_cast<DlOpen_t>(remoteDlOpenAddr);
+
+        ...
+
+        // Inject shellcode args along with shellcode
+
+        ...
+
 ### Demo 3
 #### What It Does
 ## References
