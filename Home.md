@@ -475,6 +475,3 @@ https://lowlevelbits.org/parsing-mach-o-files/
 http://ho.ax/posts/2012/02/resolving-kernel-symbols/
 http://mirror.informatimago.com/next/developer.apple.com/documentation/DeveloperTools/Conceptual/MachORuntime/5rt_api_reference/chapter_11_section_6.html
 https://opensource.apple.com/source/dyld/dyld-433.5/
-
-## Bonus Round
-### Wait, did I see two ASLR slides??
